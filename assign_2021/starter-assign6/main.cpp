@@ -8,7 +8,6 @@
 #include "testing/SimpleTest.h"
 using namespace std;
 
-
 void huffmanConsoleProgram();
 
 /*
@@ -17,9 +16,9 @@ void huffmanConsoleProgram();
  * We will supply our own main() during grading.
  */
 int main() {
-    if (runSimpleTests(SELECTED_TESTS)) {
+    // if (runSimpleTests(NO_TESTS))
+    if (runSimpleTests(SELECTED_TESTS))
         return 0;
-    }
 
     /*
      * In order to run the console program to compress/decompress whole files
@@ -31,7 +30,6 @@ int main() {
     cout << "All done, exiting" << endl;
     return 0;
 }
-
 
 /*
  * Sets up the output console and explains the program to the user.
@@ -63,44 +61,48 @@ const string kDecompressedExtension = "unhuf.";
 /*
  * Prompts for names of files to use for compress/decompress.
  */
-bool getInputAndOutputFiles(string& inFilename, string& outFilename, bool compressing)
-{
+bool getInputAndOutputFiles(string& inFilename, string& outFilename, bool compressing) {
+
     inFilename = promptUserForFile("Input file name: ", "No file found with that name. Try again.");
+
     string defaultName;
-    if (compressing) {
+
+    if (compressing)
         defaultName = inFilename + kCompressedExtension;
-    } else {
+    else {
         string head = getHead(inFilename);
         string tail = getTail(inFilename);
         defaultName = (!head.empty()? head + getDirectoryPathSeparator() : "") + kDecompressedExtension + getRoot(tail);
     }
+
     outFilename = trim(getLine("Output file name (Enter for " + defaultName + "): "));
-    if (outFilename == "") {
+
+    if (outFilename == "")
         outFilename = defaultName;
-    }
+
     if (inFilename == outFilename) {
         cout << "You cannot specify the same filename as both the input file" << endl;
         cout << "and the output file.  Canceling operation." << endl;
         return false;
     }
-    if (fileExists(outFilename)) {
+
+    if (fileExists(outFilename))
         return getYesOrNo(outFilename + " already exists. Overwrite? (y/n) ");
-    }
+
     return true;
 }
 
+string readEntireBinaryFile(string filename) {
 
-string readEntireBinaryFile(string filename)
-{
     ifstream in(filename, std::ios::binary);
+
     string str;
-    str.assign((std::istreambuf_iterator<char>(in)),
-                std::istreambuf_iterator<char>());
+    str.assign((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+
     return str;
 }
 
-void writeEntireBinaryFile(string filename, string data)
-{
+void writeEntireBinaryFile(string filename, string data) {
     ofstream out(filename, std::ios::binary);
     out.write(data.c_str(), data.size());
 }
@@ -114,10 +116,11 @@ void writeEntireBinaryFile(string filename, string data)
 void compressFile() {
     string inFilename, outFilename;
 
-    if (!getInputAndOutputFiles(inFilename, outFilename, true)) {
+    if (!getInputAndOutputFiles(inFilename, outFilename, true))
         return;
-    }
+
     cout << "Reading " << fileSize(inFilename) << " input bytes." << endl;
+
     try {
         string text = readEntireBinaryFile(inFilename);
         cout << "Compressing ..." << endl;
@@ -128,11 +131,10 @@ void compressFile() {
         cout << "Ooops! " << e.getMessage() << endl;
     }
 
-    if (fileExists(outFilename)) {
+    if (fileExists(outFilename))
         cout << "Wrote " << fileSize(outFilename) << " compressed bytes." << endl;
-    } else {
+    else
         cout << "Compressed output file was not found; perhaps there was an error." << endl;
-    }
 }
 
 /*
@@ -144,10 +146,11 @@ void compressFile() {
 void decompressFile() {
     string inFilename, outFilename;
 
-    if (!getInputAndOutputFiles(inFilename, outFilename, false)) {
+    if (!getInputAndOutputFiles(inFilename, outFilename, false))
         return;
-    }
+
     cout << "Reading " << fileSize(inFilename) << " input bytes." << endl;
+
     try {
         ifstream input(inFilename, ios::binary);
         EncodedData data = readData(input);
@@ -158,24 +161,23 @@ void decompressFile() {
         cout << "Ooops! " << e.getMessage() << endl;
     }
 
-    if (fileExists(outFilename)) {
+    if (fileExists(outFilename))
         cout << "Wrote " << fileSize(outFilename) << " decompressed bytes." << endl;
-    } else {
+    else
         cout << "Decompressed output file was not found; perhaps there was an error." << endl;
-    }
 }
 
 void huffmanConsoleProgram() {
     intro();
+
     while (true) {
         string choice = menu();
-        if (choice == "Q") {
+        if (choice == "Q")
             break;
-        } else if (choice == "C") {
+        else if (choice == "C")
             compressFile();
-        } else if (choice == "D") {
+        else if (choice == "D")
             decompressFile();
-        }
     }
 }
 

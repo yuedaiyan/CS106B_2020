@@ -28,95 +28,98 @@ Bit::Bit(int value) {
 bool operator== (Bit lhs, Bit rhs) {
     return lhs._value == rhs._value;
 }
-bool operator!= (Bit lhs, Bit rhs) {
+bool operator!=(Bit lhs, Bit rhs) {
     return !(lhs == rhs);
 }
-ostream& operator<< (ostream& out, Bit bit) {
-    return out << (bit._value? '1' : '0');
+ostream& operator<<(ostream& out, Bit bit) {
+    return out << (bit._value ? '1' : '0');
 }
 
-
 namespace {
-    /**
-     * Validates that the given EncodedData obeys all the invariants we expect it to.
+/**
+ * Validates that the given EncodedData obeys all the invariants we expect it to.
+ */
+void checkIntegrityOf(const EncodedData& data) {
+    /* Number of distinct characters must be at least two. */
+    if (data.treeLeaves.size() < 2) {
+        error("File must contain at least two distinct characters.");
+    }
+
+    /* Number of bits in tree shape should be exactly 2c - 1, where c is the number of
+     * distinct characters.
      */
-    void checkIntegrityOf(const EncodedData& data) {
-        /* Number of distinct characters must be at least two. */
-        if (data.treeLeaves.size() < 2) {
-            error("File must contain at least two distinct characters.");
+    if (data.treeShape.size() != data.treeLeaves.size() * 2 - 1) {
+        error("Wrong number of tree bits for the given leaves.");
+    }
+}
+
+/* Utility types for reading/writing individual bits. Inspired by a
+ * similar implementation by Julie Zelenski.
+ */
+class BitWriter {
+public:
+    explicit BitWriter(ostream& o)
+        : _out(o) { }
+    ~BitWriter() {
+        if (_bitIndex != 0)
+            flush();
+    }
+
+    void put(Bit b) {
+        if (b != 0) {
+            _bitBuffer |= (1U << _bitIndex);
         }
 
-        /* Number of bits in tree shape should be exactly 2c - 1, where c is the number of
-         * distinct characters.
-         */
-        if (data.treeShape.size() != data.treeLeaves.size() * 2 - 1) {
-            error("Wrong number of tree bits for the given leaves.");
+        _bitIndex++;
+        if (_bitIndex == 8) {
+            flush();
         }
     }
 
-    /* Utility types for reading/writing individual bits. Inspired by a
-     * similar implementation by Julie Zelenski.
-     */
-    class BitWriter {
-    public:
-        explicit BitWriter(ostream& o) : _out(o) {}
-        ~BitWriter() {
-            if (_bitIndex != 0) flush();
+private:
+    void flush() {
+        _out.put(_bitBuffer);
+        _bitBuffer = 0;
+        _bitIndex = 0;
+    }
+
+    ostream& _out;
+    uint8_t _bitBuffer = 0;
+    uint8_t _bitIndex = 0;
+};
+
+class BitReader {
+public:
+    explicit BitReader(istream& i)
+        : _in(i) { }
+
+    Bit get() {
+        if (_bitIndex == 8)
+            readMore();
+
+        Bit result = !!(_bitBuffer & (1U << _bitIndex));
+        _bitIndex++;
+        return result;
+    }
+
+private:
+    istream& _in;
+    uint8_t _bitBuffer = 0;
+    uint8_t _bitIndex = 8;
+
+    void readMore() {
+        char read;
+        if (!_in.get(read)) {
+            error("Unexpected end of file when reading bits.");
         }
 
-        void put(Bit b) {
-            if (b != 0) {
-                _bitBuffer |= (1U << _bitIndex);
-            }
+        _bitBuffer = read;
+        _bitIndex = 0;
+    }
+};
 
-            _bitIndex++;
-            if (_bitIndex == 8) {
-                flush();
-            }
-        }
-
-    private:
-        void flush() {
-            _out.put(_bitBuffer);
-            _bitBuffer = 0;
-            _bitIndex = 0;
-        }
-
-        ostream& _out;
-        uint8_t _bitBuffer = 0;
-        uint8_t _bitIndex  = 0;
-    };
-
-    class BitReader {
-    public:
-        explicit BitReader(istream& i) : _in(i) {}
-
-        Bit get() {
-            if (_bitIndex == 8) readMore();
-
-            Bit result = !!(_bitBuffer & (1U << _bitIndex));
-            _bitIndex++;
-            return result;
-        }
-
-    private:
-        istream& _in;
-        uint8_t _bitBuffer = 0;
-        uint8_t _bitIndex  = 8;
-
-        void readMore() {
-            char read;
-            if (!_in.get(read)) {
-                error("Unexpected end of file when reading bits.");
-            }
-
-            _bitBuffer = read;
-            _bitIndex = 0;
-        }
-    };
-
-    /* "CS106B A7" */
-    const uint32_t kFileHeader = 0xC5106BA7;
+/* "CS106B A7" */
+const uint32_t kFileHeader = 0xC5106BA7;
 }
 
 /**
@@ -162,8 +165,7 @@ void writeData(EncodedData& data, ostream& out) {
 EncodedData readData(istream& in) {
     /* Read back the magic header and make sure it matches. */
     uint32_t header;
-    if (!in.read(reinterpret_cast<char *>(&header), sizeof header) ||
-        header != kFileHeader) {
+    if (!in.read(reinterpret_cast<char*>(&header), sizeof header) || header != kFileHeader) {
         error("Chosen file is not a Huffman-compressed file.");
     }
 
@@ -188,7 +190,7 @@ EncodedData readData(istream& in) {
     if (!in.read(leaves.data(), leaves.size())) {
         error("Could not read in all tree leaves.");
     }
-    for (char leaf: leaves) {
+    for (char leaf : leaves) {
         data.treeLeaves.enqueue(leaf);
     }
 
@@ -209,7 +211,7 @@ EncodedData readData(istream& in) {
     if (!in.seekg(0, istream::end)) {
         error("Error seeking to end of file.");
     }
-    auto endPos  = in.tellg();
+    auto endPos = in.tellg();
     if (!in.seekg(currPos, istream::beg)) {
         error("Error seeking back to middle of file.");
     }

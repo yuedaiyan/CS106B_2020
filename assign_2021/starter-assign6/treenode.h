@@ -12,18 +12,15 @@
  * node is a leaf (that is, both child pointers are nullptr). You should not
  * access node->ch of an interior (non-leaf) node.
  */
-
 struct EncodingTreeNode {
+    char ch; // 不应该在非叶子节点时,访问此字段
+    EncodingTreeNode* zero; // 如果此节点为叶子, 则 zero 和 one 都等于 nullptr
+    EncodingTreeNode* one; // 如果此节点为叶子, 则 zero 和 one 都等于 nullptr
 
-    char ch;
-    EncodingTreeNode* zero;
-    EncodingTreeNode* one;
-
-    EncodingTreeNode(char c) {  // use this constructor for new leaf node
+    EncodingTreeNode(char c) { // use this constructor for new leaf node
         ch = c;
         zero = one = nullptr;
     }
-
     EncodingTreeNode(EncodingTreeNode* z, EncodingTreeNode* o) { // use this constructor for new interior node
         zero = z;
         one = o;
@@ -33,7 +30,6 @@ struct EncodingTreeNode {
     bool isLeaf() {
         return zero == nullptr && one == nullptr;
     }
-
     char getChar() {
         if (!isLeaf()) {
             error("Interior (non-leaf) node does not have assigned character!");

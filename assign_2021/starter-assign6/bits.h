@@ -27,8 +27,6 @@ private:
     bool _value;
 };
 
-
-
 /*
  * Type representing a binary-encoded message. The messageBits contains
  * the encoded message text and the treeShape and treeLeaves are the
@@ -40,13 +38,10 @@ struct EncodedData {
     Queue<Bit>  messageBits;
 };
 
-
 /* For debugging purposes, you can print EncodedData objects to cout to see
  * what they contain.
  */
 std::ostream& operator<< (std::ostream& out, const EncodedData& data);
-
-
 
 /**
  * Routines for reading and writing EncodedData objects to a stream. The code in
