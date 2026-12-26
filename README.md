@@ -2,7 +2,7 @@
 
 ![graph](/stanfordCampus.png)
 
-学习时间: 2026-07-05 至 2026-
+学习时间: 2026-07-05 至 2026-12-26
 
 ---
 
@@ -49,4 +49,4 @@ CS106B-other-raw-assets/ 中保存了GitHub上的其他CS106B相关资源,包括
     > 包括 2022 年版 CS106B,作业已经被完成,也包括一些其他课程资源.
 
 - CS106B-other-raw-assets/cs106B-2020summer-master/README.md 摘要 :
-    > cs106B-2020-summer 资料,作业已完成
+    > CS106B-2020-summer 资料,作业已完成
